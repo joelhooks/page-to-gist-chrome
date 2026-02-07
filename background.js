@@ -1,6 +1,9 @@
 const STORAGE_KEYS = {
   token: 'githubToken',
-  isPublic: 'gistIsPublic'
+  isPublic: 'gistIsPublic',
+  outputMode: 'outputMode',
+  readerBaseUrl: 'readerBaseUrl',
+  autoOpen: 'autoOpen'
 };
 
 const LOCAL_KEYS = {
@@ -9,7 +12,11 @@ const LOCAL_KEYS = {
 };
 
 const DEFAULTS = {
-  [STORAGE_KEYS.isPublic]: false
+  [STORAGE_KEYS.token]: '',
+  [STORAGE_KEYS.isPublic]: false,
+  [STORAGE_KEYS.outputMode]: 'reader',
+  [STORAGE_KEYS.readerBaseUrl]: 'https://r.jina.ai',
+  [STORAGE_KEYS.autoOpen]: false
 };
 
 const FILE_NAME = 'page.md';
@@ -30,20 +37,41 @@ function chromeAsync(register) {
   });
 }
 
+function normalizeBaseUrl(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return DEFAULTS[STORAGE_KEYS.readerBaseUrl];
+
+  let out = raw;
+  if (!/^https?:\/\//i.test(out)) out = `https://${out}`;
+  out = out.replace(/\/+$/g, '');
+  return out;
+}
+
+function buildReaderUrl(baseUrl, currentUrl) {
+  const base = normalizeBaseUrl(baseUrl);
+  const url = String(currentUrl || '').trim();
+  if (!url) return '';
+
+  if (base.includes('{url}')) return base.replace('{url}', encodeURIComponent(url));
+  if (base.endsWith('=')) return `${base}${encodeURIComponent(url)}`;
+
+  return `${base}/${url}`;
+}
+
 async function getSettings() {
   const stored = await chromeAsync((cb) =>
     chrome.storage.sync.get(
-      {
-        [STORAGE_KEYS.token]: undefined,
-        ...DEFAULTS
-      },
+      DEFAULTS,
       cb
     )
   );
 
   return {
     token: stored[STORAGE_KEYS.token],
-    isPublic: stored[STORAGE_KEYS.isPublic]
+    isPublic: stored[STORAGE_KEYS.isPublic],
+    outputMode: stored[STORAGE_KEYS.outputMode],
+    readerBaseUrl: stored[STORAGE_KEYS.readerBaseUrl],
+    autoOpen: stored[STORAGE_KEYS.autoOpen]
   };
 }
 
@@ -298,10 +326,38 @@ async function handleClick() {
 
   const settings = await getSettings();
 
+  if (settings.outputMode === 'reader') {
+    const readerUrl = buildReaderUrl(settings.readerBaseUrl, tab.url);
+    if (!readerUrl) {
+      await notify({ title: 'Page to Gist', message: 'Could not build a reader URL.' });
+      return;
+    }
+
+    await setLastUrls({ rawMarkdownUrl: readerUrl, gistUrl: '' });
+
+    try {
+      await copyToClipboard(readerUrl);
+      await notify({ title: 'Page to Gist', message: 'Copied Markdown reader URL to clipboard.' });
+    } catch {
+      await notify({
+        title: 'Page to Gist',
+        message: 'Reader URL ready. Clipboard copy failed. Opening it...'
+      });
+      await openUrlInNewTab(readerUrl);
+      return;
+    }
+
+    if (settings.autoOpen) {
+      await openUrlInNewTab(readerUrl);
+    }
+
+    return;
+  }
+
   if (!settings.token) {
     await notify({
       title: 'Page to Gist',
-      message: 'Missing GitHub token. Open Options to set one.'
+      message: 'Missing GitHub token for gist mode. Open Options to set one.'
     });
     await openOptions();
     return;
@@ -346,6 +402,10 @@ async function handleClick() {
     if (extracted?.truncated) msgParts.push('Content was truncated.');
 
     await notify({ title: 'Page to Gist', message: msgParts.join(' ') });
+
+    if (settings.autoOpen) {
+      await openUrlInNewTab(rawMarkdownUrl || gistUrl);
+    }
   } catch (e) {
     // Clipboard can be flaky depending on Chrome constraints.
     await notify({

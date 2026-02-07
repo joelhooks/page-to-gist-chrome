@@ -64,7 +64,8 @@ body {
 }
 
 input[type='password'],
-input[type='text'] {
+input[type='text'],
+select {
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
@@ -73,10 +74,20 @@ input[type='text'] {
   color: var(--text);
 }
 
+select {
+  appearance: none;
+}
+
 .help {
   margin: 10px 0 0;
   color: rgba(229, 231, 235, 0.78);
   font-size: 13px;
+}
+
+.sectionTitle {
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  margin-bottom: 10px;
 }
 
 .sep {
@@ -154,6 +165,10 @@ input[type='text'] {
 
 .details ul {
   margin: 10px 0 0;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .mono {

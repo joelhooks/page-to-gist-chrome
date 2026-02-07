@@ -13,6 +13,20 @@ function $(id) {
   return document.getElementById(id);
 }
 
+function chromeAsync(register) {
+  return new Promise((resolve, reject) => {
+    try {
+      register((result) => {
+        const err = chrome.runtime.lastError;
+        if (err) reject(new Error(err.message));
+        else resolve(result);
+      });
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
 function setStatus(text, { isError = false } = {}) {
   const el = $('status');
   el.textContent = text;
@@ -33,15 +47,22 @@ function setGistLink(url) {
 }
 
 async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
+  const tabs = await chromeAsync((cb) =>
+    chrome.tabs.query({ active: true, currentWindow: true }, cb)
+  );
+  return tabs?.[0];
 }
 
 async function getSettings() {
-  const stored = await chrome.storage.sync.get({
-    [STORAGE_KEYS.token]: undefined,
-    ...DEFAULTS
-  });
+  const stored = await chromeAsync((cb) =>
+    chrome.storage.sync.get(
+      {
+        [STORAGE_KEYS.token]: undefined,
+        ...DEFAULTS
+      },
+      cb
+    )
+  );
   return {
     token: stored[STORAGE_KEYS.token],
     isPublic: stored[STORAGE_KEYS.isPublic]
@@ -50,7 +71,7 @@ async function getSettings() {
 
 async function openOptions() {
   if (chrome.runtime.openOptionsPage) {
-    await chrome.runtime.openOptionsPage();
+    await chromeAsync((cb) => chrome.runtime.openOptionsPage(cb));
     return;
   }
   // Fallback: should not be needed.
@@ -58,39 +79,46 @@ async function openOptions() {
 }
 
 async function capturePage(tabId) {
-  const [{ result }] = await chrome.scripting.executeScript({
-    target: { tabId },
-    args: [MAX_BYTES],
-    func: (maxBytes) => {
-      const approxBytes = (str) => new TextEncoder().encode(str).length;
+  const results = await chromeAsync((cb) =>
+    chrome.scripting.executeScript(
+      {
+        target: { tabId },
+        args: [MAX_BYTES],
+        func: (maxBytes) => {
+          const approxBytes = (str) => new TextEncoder().encode(str).length;
 
-      const truncateToBytes = (str, limit) => {
-        if (approxBytes(str) <= limit) return { content: str, truncated: false };
+          const truncateToBytes = (str, limit) => {
+            if (approxBytes(str) <= limit) return { content: str, truncated: false };
 
-        // Binary search max prefix that fits.
-        let lo = 0;
-        let hi = str.length;
-        while (lo < hi) {
-          const mid = Math.ceil((lo + hi) / 2);
-          const slice = str.slice(0, mid);
-          if (approxBytes(slice) <= limit) lo = mid;
-          else hi = mid - 1;
+            // Binary search max prefix that fits.
+            let lo = 0;
+            let hi = str.length;
+            while (lo < hi) {
+              const mid = Math.ceil((lo + hi) / 2);
+              const slice = str.slice(0, mid);
+              if (approxBytes(slice) <= limit) lo = mid;
+              else hi = mid - 1;
+            }
+
+            return { content: str.slice(0, lo), truncated: true };
+          };
+
+          const rawHtml = document.documentElement ? document.documentElement.outerHTML : '';
+          const { content, truncated } = truncateToBytes(rawHtml, maxBytes);
+
+          return {
+            title: document.title,
+            url: location.href,
+            html: content,
+            truncated
+          };
         }
+      },
+      cb
+    )
+  );
 
-        return { content: str.slice(0, lo), truncated: true };
-      };
-
-      const rawHtml = document.documentElement ? document.documentElement.outerHTML : '';
-      const { content, truncated } = truncateToBytes(rawHtml, maxBytes);
-
-      return {
-        title: document.title,
-        url: location.href,
-        html: content,
-        truncated
-      };
-    }
-  });
+  const [{ result }] = results;
 
   return result;
 }
@@ -217,7 +245,7 @@ async function main() {
       setGistLink(gistUrl);
 
       if (gistUrl) {
-        await chrome.tabs.create({ url: gistUrl });
+        await chromeAsync((cb) => chrome.tabs.create({ url: gistUrl }, cb));
       }
     } catch (e) {
       setStatus(e?.message || String(e), { isError: true });

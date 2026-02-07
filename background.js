@@ -79,18 +79,22 @@ async function getLastUrls() {
 async function notify({ title, message }) {
   const iconUrl = chrome.runtime.getURL('icons/icon128.png');
 
-  await chromeAsync((cb) =>
-    chrome.notifications.create(
-      NOTIFICATION_ID,
-      {
-        type: 'basic',
-        iconUrl,
-        title,
-        message
-      },
-      cb
-    )
-  );
+  try {
+    await chromeAsync((cb) =>
+      chrome.notifications.create(
+        NOTIFICATION_ID,
+        {
+          type: 'basic',
+          iconUrl,
+          title,
+          message
+        },
+        cb
+      )
+    );
+  } catch {
+    // Notifications can be disabled by the user; don't break the workflow.
+  }
 }
 
 async function openOptions() {

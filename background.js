@@ -287,7 +287,7 @@ async function handleClick() {
   if (!tab?.url || !/^https?:\/\//.test(tab.url)) {
     await notify({
       title: 'Page to Gist',
-      message: `Can’t capture this tab: ${tab?.url || '(unknown url)'}`
+      message: `Can't capture this tab: ${tab?.url || '(unknown url)'}`
     });
     return;
   }
@@ -303,7 +303,7 @@ async function handleClick() {
     return;
   }
 
-  await notify({ title: 'Page to Gist', message: 'Converting page to Markdown…' });
+  await notify({ title: 'Page to Gist', message: 'Converting page to Markdown...' });
 
   const extracted = await extractMarkdownFromTab(tab.id);
   const title = extracted?.title || tab.title || '(no title)';
@@ -315,7 +315,7 @@ async function handleClick() {
     return;
   }
 
-  await notify({ title: 'Page to Gist', message: 'Creating gist…' });
+  await notify({ title: 'Page to Gist', message: 'Creating gist...' });
 
   const gist = await createGist({
     token: settings.token,
@@ -346,7 +346,7 @@ async function handleClick() {
     // Clipboard can be flaky depending on Chrome constraints.
     await notify({
       title: 'Page to Gist',
-      message: 'Gist created. Clipboard copy failed. Opening gist…'
+      message: 'Gist created. Clipboard copy failed. Opening gist...'
     });
 
     await openUrlInNewTab(gistUrl || rawMarkdownUrl);
@@ -354,7 +354,7 @@ async function handleClick() {
 }
 
 chrome.action.onClicked.addListener(() => {
-  // MV3 service workers don’t like uncaught rejections.
+  // MV3 service workers don't like uncaught rejections.
   handleClick().catch(async (e) => {
     await notify({ title: 'Page to Gist', message: e?.message || String(e) });
   });

@@ -1,13 +1,15 @@
 # Page to Gist (Chrome Extension)
 
-A dead-simple Chrome Extension that captures the current page’s HTML and creates a GitHub Gist.
+A dead-simple Chrome Extension that converts the current page to Markdown and creates a GitHub Gist.
 
 What it does:
 
-- Grabs the active tab’s `document.documentElement.outerHTML`
+- One-click (click the extension icon)
+- Extracts readable content (Readability) + converts to Markdown (Turndown)
 - Creates a gist with:
-  - `page.html` (captured HTML)
-  - `meta.md` (title, URL, timestamp)
+  - `page.md` (captured Markdown)
+  - `meta.json` (title, URL, timestamp, flags)
+- Copies the **raw Markdown URL** to your clipboard (so you can paste it into an AI agent)
 
 ## Install (dev)
 
@@ -28,21 +30,20 @@ Token requirements:
 ## Usage
 
 1. Visit any `http(s)` page
-2. Click the extension
-3. Hit **Create Gist**
+2. Click the extension icon
 
-It will open the created gist in a new tab.
+You’ll get a Chrome notification, and the raw Markdown URL will be copied to your clipboard.
+Click the notification to open the raw Markdown URL (or gist) in a new tab.
 
 ## Notes / limitations
 
-- Some pages are huge. This extension truncates HTML to ~5MB to avoid GitHub API / payload pain.
+- Some pages are huge. This extension truncates Markdown to ~5MB to avoid GitHub API / payload pain.
 - `chrome://` pages, the Chrome Web Store, and some restricted URLs can’t be script-injected.
 - Don’t gist private pages unless you mean it.
 
 ## Roadmap ideas (if you want to level it up)
 
-- Readability mode: gist the article content (Markdown) instead of full DOM garbage
 - Selection mode: gist only the selected text
-- Screenshot + HTML pairing
-- Add a context menu: “Create Gist from page”
-
+- Screenshot + Markdown pairing
+- Add a context menu: “Create Markdown gist from page”
+- Add a “copy Jina reader URL” mode (no token required)

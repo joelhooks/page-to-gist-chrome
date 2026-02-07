@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Page to Gist",
+  "version": "0.1.0",
+  "description": "Capture the current tab as a GitHub Gist (HTML + metadata).",
+  "action": {
+    "default_title": "Page to Gist",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://api.github.com/*"]
+}

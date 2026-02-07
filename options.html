@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page to Gist Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hdr">
+        <h1>Page to Gist</h1>
+        <p class="sub">Configure GitHub token + gist visibility.</p>
+      </header>
+
+      <section class="card">
+        <label class="lbl" for="token">GitHub Token</label>
+        <div class="tokenRow">
+          <input id="token" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+          <button id="toggleToken" class="btn2" type="button">Show</button>
+        </div>
+        <p class="help">
+          Create a token that can write gists. For classic PAT: enable the <span class="mono">gist</span>
+          scope. For fine-grained: grant Gists read/write.
+        </p>
+
+        <div class="sep"></div>
+
+        <label class="chk">
+          <input id="isPublic" type="checkbox" />
+          Create public gists (unchecked = secret gists)
+        </label>
+
+        <div class="actions">
+          <button id="save" class="btn" type="button">Save</button>
+          <button id="clear" class="btnDanger" type="button">Clear Token</button>
+        </div>
+
+        <div id="status" class="status"> </div>
+
+        <details class="details">
+          <summary>Security notes (read this)</summary>
+          <ul>
+            <li>
+              Your token is stored in Chrome <span class="mono">storage.sync</span>. That means it can sync
+              to other Chrome profiles where you’re signed in.
+            </li>
+            <li>
+              Use a dedicated token with the minimum scope. If you get compromised, rotate the token.
+            </li>
+            <li>
+              Don’t gist private pages unless you actually mean to share them.
+            </li>
+          </ul>
+        </details>
+      </section>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

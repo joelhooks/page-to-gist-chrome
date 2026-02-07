@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page to Gist</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hdr">
+        <div class="brand">Page to Gist</div>
+        <button id="openOptions" class="link" type="button">Options</button>
+      </header>
+
+      <section class="card">
+        <div class="row">
+          <div class="label">Tab</div>
+          <div id="tabTitle" class="value">…</div>
+        </div>
+        <div class="row">
+          <div class="label">URL</div>
+          <div id="tabUrl" class="value mono">…</div>
+        </div>
+        <div class="row">
+          <div class="label">Visibility</div>
+          <div id="visibility" class="value">…</div>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="createGist" class="btn" type="button">Create Gist</button>
+      </section>
+
+      <section class="status">
+        <div id="status" class="statusText"> </div>
+        <a id="gistLink" class="gistLink" href="#" target="_blank" rel="noreferrer"> </a>
+      </section>
+
+      <footer class="ftr">
+        <div class="hint">
+          Stores your token in Chrome storage. Use a token scoped to gists.
+        </div>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
